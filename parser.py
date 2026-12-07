@@ -251,6 +251,9 @@ class Parser:
         self.production("<Assign> -> <Identifier> = <Expression> ;")
 
         if self.current_token.type == TokenT.IDENTIFIER:
+            target = self.current_token.value
+            entry = self.symbols.get_entry(target)      # error if not declared
+            token_type = entry["type"]
             self.next_token()
         else:
             raise SyntaxError("Expected identifier")
@@ -260,7 +263,9 @@ class Parser:
         else:
             raise SyntaxError("Expected =")
 
-        self.expression()
+        expression_type = self.expression()
+        if token_type != expression_type:
+            raise SyntaxError(f"Type mismatch: cannot assign {expression_type} to {token_type} '{target}'")
 
         if self.current_token.value == ";":
             self.next_token()
@@ -399,9 +404,11 @@ class Parser:
     # R23
     def condition(self):
         self.production("<Condition> -> <Expression> <Relop> <Expression>")
-        self.expression()
+        left = self.expression()
         self.relop()
-        self.expression()
+        right = self.expression()
+        if left != right:
+            raise SyntaxError(f"Type mismatch in condition: {left} and {right}")
 
     # R24
     def relop(self):
@@ -411,63 +418,66 @@ class Parser:
         else:
             raise SyntaxError("Expected relational operator")
 
+    # left and right check for arithmetic
+    def check_arithmetic(self, left, right):
+        if left != right:
+            raise SyntaxError(f"Type mismatch: {left} and {right}")
+        if left != "integer":
+            raise SyntaxError("Arithmetic is only allowed on integers")
+
     # R25a
     def expression(self):
         self.production("<Expression> -> <Term> <Expression Prime>")
-        self.term()
-        self.expression_prime()
+        left = self.term()
+        return self.expression_prime(left)
 
     # R25b
-    def expression_prime(self):
-        if self.current_token is not None and self.current_token.value == "+":
-            self.production("<Expression Prime> -> + <Term> <Expression Prime>")
+    def expression_prime(self, left):
+        if self.current_token is not None and self.current_token.value in ("+", "-"):
+            op = self.current_token.value
+            self.production(f"<Expression Prime> -> {op} <Term> <Expression Prime>")
             self.next_token()
-            self.term()
-            self.expression_prime()
-
-        elif self.current_token is not None and self.current_token.value == "-":
-            self.production("<Expression Prime> -> - <Term> <Expression Prime>")
-            self.next_token()
-            self.term()
-            self.expression_prime()
-
-        else:
-            self.production("<Expression Prime> -> <Empty>")
-            self.empty()
+            right = self.term()
+            self.check_arithmetic(left, right)
+            return self.expression_prime(left)
+        self.production("<Expression Prime> -> <Empty>")
+        self.empty()
+        return left
 
     # R26a
     def term(self):
         self.production("<Term> -> <Factor> <Term Prime>")
-        self.factor()
-        self.term_prime()
+        left = self.factor()
+        return self.term_prime(left)
 
     # R26b
-    def term_prime(self):
-        if self.current_token is not None and self.current_token.value == "*":
-            self.production("<Term Prime> -> * <Factor> <Term Prime>")
+    def term_prime(self, left):
+        if self.current_token is not None and self.current_token.value in ("*", "/"):
+            op = self.current_token.value
+            self.production(f"<Term Prime> -> {op} <Factor> <Term Prime>")
             self.next_token()
-            self.factor()
-            self.term_prime()
-
-        elif self.current_token is not None and self.current_token.value == "/":
-            self.production("<Term Prime> -> / <Factor> <Term Prime>")
-            self.next_token()
-            self.factor()
-            self.term_prime()
-
-        else:
-            self.production("<Term Prime> -> <Empty>")
-            self.empty()
+            right = self.factor()
+            self.check_arithmetic(left, right)
+            return self.term_prime(left)
+        self.production("<Term Prime> -> <Empty>")
+        self.empty()
+        return left
 
     # R27
     def factor(self):
+        negative = False        # no minus
         if self.current_token is not None and self.current_token.value == "-":
             self.production("<Factor> -> - <Primary>")
+            negative = True
             self.next_token()
         else:
             self.production("<Factor> -> <Primary>")
 
-        self.primary()
+        
+        t = self.primary()
+        if negative and t != "integer":
+            raise SyntaxError("'-' is only allowed on integers")
+        return t
 
     # R28
     def primary(self):
@@ -475,6 +485,8 @@ class Parser:
             raise SyntaxError("Expected primary")
 
         if self.current_token.type == TokenT.IDENTIFIER:
+            lexeme = self.current_token.value
+            entry = self.symbols.get_entry(lexeme)      # error if not declared
             self.next_token()
 
             if self.current_token is not None and self.current_token.value == "(":
@@ -488,28 +500,33 @@ class Parser:
                     raise SyntaxError("Expected )")
             else:
                 self.production("<Primary> -> <Identifier>")
+            return entry["type"]
 
         elif self.current_token.type == TokenT.INTEGER:
             self.production("<Primary> -> <Integer>")
             self.next_token()
+            return "integer"
 
         elif self.current_token.type == TokenT.REAL:
             self.production("<Primary> -> <Real>")
             self.next_token()
+            # not in simplified RAT26F
 
         elif self.current_token.value in ["true", "false"]:
             self.production("<Primary> -> true | false")
             self.next_token()
+            return "boolean"
 
         elif self.current_token.value == "(":
             self.production("<Primary> -> ( <Expression> )")
             self.next_token()
-            self.expression()
+            t = self.expression()
 
             if self.current_token is not None and self.current_token.value == ")":
                 self.next_token()
             else:
                 raise SyntaxError("Expected )")
+            return t 
 
         else:
             raise SyntaxError("Expected primary")
