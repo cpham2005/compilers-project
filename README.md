@@ -13,3 +13,9 @@
 - Rewrite grammar Rat26F to remove left recursion
 - print out all productions rules used for analyzing the token
 - Error handling: if syntax error occurs, print meaningful error message 
+
+## 12/11 Symbol Table / Generate Assembly Code
+- Every Identifier should be inserted into the a table and hold a lexeme and memory address
+- Checks if identifier is already in table, be able to insert into table, and be able to printout all identifiers in table
+
+- modify and add code to parser so that it produces Assembly code instructions
