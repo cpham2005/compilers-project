@@ -1,11 +1,12 @@
-
 from Lexer import *
+from symboltable import SymbolTable
 
 class Parser:
     def __init__(self, lexer):
         self.lexer = lexer
         self.current_token = None
         self.output = []
+        self.symbols = SymbolTable()
 
     def next_token(self):
         self.current_token = self.lexer.next_token()
@@ -167,12 +168,18 @@ class Parser:
     # R12
     def declaration(self):
         self.production("<Declaration> -> <Qualifier> <IDs>")
+        id_type = self.current_token.value      # integer or boolean
         self.qualifier()
-        self.ids()
+        self.ids(declare = True, id_type = id_type)     # declare acts as a boolean to tell what it does to the identifier
 
     # R13
-    def ids(self):
+    def ids(self, declare = False, id_type = None):     # default
         if self.current_token.type == TokenT.IDENTIFIER:
+            lexeme = self.current_token.value
+            if declare:
+                self.symbols.insert(lexeme, id_type)     # insert lexeme into table
+            else:
+                self.symbols.get_entry(lexeme)       # error if not declared
             self.next_token()
         else:
             raise SyntaxError("Expected identifier")
@@ -180,7 +187,7 @@ class Parser:
         if self.current_token.value == ",":
             self.production("<IDs> -> <Identifier> , <IDs>")
             self.next_token()
-            self.ids()
+            self.ids(declare, id_type)
         else:
             self.production("<IDs> -> <Identifier>")
 
