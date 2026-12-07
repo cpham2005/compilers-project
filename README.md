@@ -17,5 +17,4 @@
 ## 12/11 Symbol Table / Generate Assembly Code
 - Every Identifier should be inserted into the a table and hold a lexeme and memory address
 - Checks if identifier is already in table, be able to insert into table, and be able to printout all identifiers in table
-
-- modify and add code to parser so that it produces Assembly code instructions
+- Modify and add code to parser so that it produces Assembly code instructions
