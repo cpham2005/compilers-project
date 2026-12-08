@@ -25,9 +25,10 @@ class Parser:
     # R1
     def rat26f(self):
         self.next_token()
-        self.production("<Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>")
+        self.production("<Rat26F> -> @ <Opt Declaration List> @ <Statement List>")
 
-        self.opt_function_definitions()
+        if self.current_token.value == "function":
+            raise SyntaxError("Function definitions are not allowed in simplified Rat26F")
 
         if self.current_token is not None and self.current_token.value == "@":
             self.next_token()
@@ -46,106 +47,24 @@ class Parser:
         if self.current_token.type != TokenT.EOF:
             raise SyntaxError("Expected end of input")
 
-    # R2
-    def opt_function_definitions(self):
-        if self.current_token.value == "function":
-            self.production("<Opt Function Definitions> -> <Function Definitions>")
-            self.function_definitions()
-        else:
-            self.production("<Opt Function Definitions> -> <Empty>")
-            self.empty()
-
-    # R3
-    def function_definitions(self):
-        self.function()
-
-        if self.current_token.value == "function":
-            self.production("<Function Definitions> -> <Function> <Function Definitions>")
-            self.function_definitions()
-        else:
-            self.production("<Function Definitions> -> <Function>")
-
-    # R4
-    def function(self):
-        self.production("<Function> -> function <Identifier> ( <Opt Parameter List> ) <Opt Declaration List> <Body>")
-        self.next_token()
-
-        if self.current_token.type == TokenT.IDENTIFIER:
-            self.next_token()
-        else:
-            raise SyntaxError("Expected identifier")
-
-        if self.current_token.value == "(":
-            self.next_token()
-        else:
-            raise SyntaxError("Expected (")
-
-        self.opt_parameter_list()
-
-        if self.current_token.value == ")":
-            self.next_token()
-        else:
-            raise SyntaxError("Expected )")
-
-        self.opt_declaration_list()
-        self.body()
-
-    # R5
-    def opt_parameter_list(self):
-        if self.current_token.type == TokenT.IDENTIFIER:
-            self.production("<Opt Parameter List> -> <Parameter List>")
-            self.parameter_list()
-        else:
-            self.production("<Opt Parameter List> -> <Empty>")
-            self.empty()
-
-    # R6
-    def parameter_list(self):
-        self.parameter()
-
-        if self.current_token.value == ",":
-            self.production("<Parameter List> -> <Parameter> , <Parameter List>")
-            self.next_token()
-            self.parameter_list()
-        else:
-            self.production("<Parameter List> -> <Parameter>")
-
-    # R7
-    def parameter(self):
-        self.production("<Parameter> -> <IDs> <Qualifier>")
-        self.ids()
-        self.qualifier()
+    # R2-R7 and R9 are not used in simplified Rat26F (no functions)
 
     # R8
     def qualifier(self):
-        self.production("<Qualifier> -> integer | boolean | real")
+        self.production("<Qualifier> -> integer | boolean")
 
-        if self.current_token.value in ["integer", "boolean", "real"]:
+        if self.current_token.value in ["integer", "boolean"]:
             self.next_token()
         else:
-            raise SyntaxError("Expected qualifier")
-
-    # R9
-    def body(self):
-        self.production("<Body> -> { <Statement List> }")
-
-        if self.current_token.value == "{":
-            self.next_token()
-        else:
-            raise SyntaxError("Expected {")
-
-        self.statement_list()
-
-        if self.current_token.value == "}":
-            self.next_token()
-        else:
-            raise SyntaxError("Expected }")
+            raise SyntaxError("Expected integer or boolean qualifier")
 
     # R10
     def opt_declaration_list(self):
-        if self.current_token.value in ["integer", "boolean", "real"]:
+        if self.current_token.value in ["integer", "boolean"]:
             self.production("<Opt Declaration List> -> <Declaration List>")
             self.declaration_list()
+        elif self.current_token.value == "real":
+            raise SyntaxError("Real types are not allowed in simplified Rat26F")
         else:
             self.production("<Opt Declaration List> -> <Empty>")
             self.empty()
@@ -159,9 +78,11 @@ class Parser:
         else:
             raise SyntaxError("Expected ;")
 
-        if self.current_token.value in ["integer", "boolean", "real"]:
+        if self.current_token.value in ["integer", "boolean"]:
             self.production("<Declaration List> -> <Declaration> ; <Declaration List>")
             self.declaration_list()
+        elif self.current_token.value == "real":
+            raise SyntaxError("Real types are not allowed in simplified Rat26F")
         else:
             self.production("<Declaration List> -> <Declaration> ;")
 
@@ -486,20 +407,13 @@ class Parser:
 
         if self.current_token.type == TokenT.IDENTIFIER:
             lexeme = self.current_token.value
-            entry = self.symbols.get_entry(lexeme)      # error if not declared
             self.next_token()
 
             if self.current_token is not None and self.current_token.value == "(":
-                self.production("<Primary> -> <Identifier> ( <IDs> )")
-                self.next_token()
-                self.ids()
+                raise SyntaxError("Function calls are not allowed in simplified Rat26F")
 
-                if self.current_token is not None and self.current_token.value == ")":
-                    self.next_token()
-                else:
-                    raise SyntaxError("Expected )")
-            else:
-                self.production("<Primary> -> <Identifier>")
+            self.production("<Primary> -> <Identifier>")
+            entry = self.symbols.get_entry(lexeme)      # error if not declared
             return entry["type"]
 
         elif self.current_token.type == TokenT.INTEGER:
@@ -508,9 +422,7 @@ class Parser:
             return "integer"
 
         elif self.current_token.type == TokenT.REAL:
-            self.production("<Primary> -> <Real>")
-            self.next_token()
-            # not in simplified RAT26F
+            raise SyntaxError("Real numbers are not allowed in simplified Rat26F")
 
         elif self.current_token.value in ["true", "false"]:
             self.production("<Primary> -> true | false")
