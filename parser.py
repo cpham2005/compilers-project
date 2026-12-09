@@ -194,6 +194,8 @@ class Parser:
             self.next_token()
         else:
             raise SyntaxError("Expected ;")
+        
+        self.instructions.emit("POPM", entry["address"])
 
     # R18
     def p_if(self):
@@ -272,6 +274,8 @@ class Parser:
         else:
             raise SyntaxError("Expected ;")
 
+        self.instructions.emit("STDOUT")
+
     # R21
     def scan(self):
         self.production("<Scan> -> get ( <IDs> ) ;")
@@ -286,7 +290,19 @@ class Parser:
         else:
             raise SyntaxError("Expected (")
 
-        self.ids()
+        while True:
+            if self.current_token.value != TokenT.IDENTIFIER:
+                raise SyntaxError("Expected identifier")
+            lexeme = self.current_token.value
+            entry = self.symbols.get_entry(lexeme)
+
+            self.instructions.emit("STDIN")
+            self.instructions.emit("POPM", entry["address"])
+            self.next_token()
+            if self.current_token.value == ",":
+                self.next_token()
+            else:
+                break
 
         if self.current_token.value == ")":
             self.next_token()
