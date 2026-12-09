@@ -22,6 +22,8 @@ def main():
             for line in parser.output:
                 file.write(line + "\n")
             if valid:
+                file.write("\nAssembly Code Listing\n")
+                parser.instructions.printout(file)
                 file.write("\nSymbol Table\n")
                 parser.symbols.printout(file)
                 
