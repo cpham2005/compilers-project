@@ -216,19 +216,44 @@ class Parser:
         else:
             raise SyntaxError("Expected )")
 
+        jump_false = self.instructions.emit("JUMPZ")
+
         self.statement()
 
         if self.current_token.value == "else":
             self.production("<If> -> if ( <Condition> ) <Statement> else <Statement> fi")
+            
+            jump_end = self.instructions.emit("JUMP")
+            
             self.next_token()
+
+            else_label = self.instructions.emit("LABEL")
+
+            self.instructions.backpatch(jump_false, else_label)
+
             self.statement()
+
+            if self.current_token.value == "fi":
+                self.next_token()
+            else:
+                raise SyntaxError("Expected fi")
+
+            end_label = self.instructions.emit("LABEL")
+
+            self.instructions.backpatch(jump_end, end_label)
+
         else:
             self.production("<If> -> if ( <Condition> ) <Statement>")
 
-        if self.current_token.value == "fi":
-            self.next_token()
-        else:
-            raise SyntaxError("Expected fi")
+            if self.current_token.value == "fi":
+                self.next_token()
+            else:
+                raise SyntaxError("Expected fi")
+
+            end_label = self.instructions.emit("LABEL")
+            self.instructions.backpatch(jump_false, end_label)
+
+        
 
     # R19
     def p_return(self):
@@ -323,6 +348,8 @@ class Parser:
         else:
             raise SyntaxError("Expected while")
 
+        loop_start = self.instructions.emit("LABEL")
+
         if self.current_token is not None and self.current_token.value == "(":
             self.next_token()
         else:
@@ -335,25 +362,45 @@ class Parser:
         else:
             raise SyntaxError("Expected )")
 
+        jump_exit = self.instructions.emit("JUMPZ")
+
         if self.current_token is None or self.current_token.type == TokenT.EOF:
             raise SyntaxError("Expected Statement")
 
         self.statement()
 
+        self.instructions.emit("JUMP", loop_start)
+        loop_end = self.instructions.emit("LABEL")
+        self.instructions.backpatch(jump_exit, loop_end)
+
     # R23
     def condition(self):
         self.production("<Condition> -> <Expression> <Relop> <Expression>")
         left = self.expression()
-        self.relop()
+        op = self.relop()
         right = self.expression()
+
         if left != right:
             raise SyntaxError(f"Type mismatch in condition: {left} and {right}")
+
+        comparisons = {
+            "==": "EQU",
+            "!=": "NEQ",
+            ">": "GRT",
+            "<": "LES",
+            ">=": "GEQ",
+            "<=": "LEQ"
+        }
+
+        self.instructions.emit(comparisons[op])
 
     # R24
     def relop(self):
         if self.current_token is not None and self.current_token.value in ["==", "!=", ">", "<", "<=", ">="]:
             self.production("<Relop> -> == | != | > | < | <= | >=")
+            op = self.current_token.value
             self.next_token()
+            return op
         else:
             raise SyntaxError("Expected relational operator")
 
