@@ -1,5 +1,6 @@
 from Lexer import *
 from symboltable import SymbolTable
+from instructiontable import InstructionTable
 
 class Parser:
     def __init__(self, lexer):
@@ -7,6 +8,7 @@ class Parser:
         self.current_token = None
         self.output = []
         self.symbols = SymbolTable()
+        self.instructions = InstructionTable()
 
     def next_token(self):
         self.current_token = self.lexer.next_token()
@@ -360,6 +362,10 @@ class Parser:
             self.next_token()
             right = self.term()
             self.check_arithmetic(left, right)
+            if op == "+":
+                self.instructions.emit("ADD")
+            else:
+                self.instructions.emit("SUB")
             return self.expression_prime(left)
         self.production("<Expression Prime> -> <Empty>")
         self.empty()
@@ -379,6 +385,10 @@ class Parser:
             self.next_token()
             right = self.factor()
             self.check_arithmetic(left, right)
+            if op == "*":
+                self.instructions.emit("MUL")
+            else:
+                self.instructions.emit("DIV")
             return self.term_prime(left)
         self.production("<Term Prime> -> <Empty>")
         self.empty()
@@ -390,14 +400,17 @@ class Parser:
         if self.current_token is not None and self.current_token.value == "-":
             self.production("<Factor> -> - <Primary>")
             negative = True
+            self.instructions.emit("PUSHI", 0)     # unary minus is 0 - primary
             self.next_token()
         else:
             self.production("<Factor> -> <Primary>")
 
         
         t = self.primary()
-        if negative and t != "integer":
-            raise SyntaxError("'-' is only allowed on integers")
+        if negative:
+            if t != "integer":
+                raise SyntaxError("'-' is only allowed on integers")
+            self.instructions.emit("SUB")
         return t
 
     # R28
@@ -414,10 +427,16 @@ class Parser:
 
             self.production("<Primary> -> <Identifier>")
             entry = self.symbols.get_entry(lexeme)      # error if not declared
+            self.instructions.emit("PUSHM", entry["address"])
             return entry["type"]
 
         elif self.current_token.type == TokenT.INTEGER:
             self.production("<Primary> -> <Integer>")
+            try:
+                value = int(self.current_token.value)
+            except ValueError:
+                raise SyntaxError("Invalid integer")
+            self.instructions.emit("PUSHI", value)
             self.next_token()
             return "integer"
 
@@ -426,6 +445,10 @@ class Parser:
 
         elif self.current_token.value in ["true", "false"]:
             self.production("<Primary> -> true | false")
+            if self.current_token.value == "true":
+                self.instructions.emit("PUSHI", 1)
+            else:
+                self.instructions.emit("PUSHI", 0)
             self.next_token()
             return "boolean"
 

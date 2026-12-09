@@ -117,6 +117,8 @@ class SymbolTableTests(unittest.TestCase):
 
                 with open('output1.txt', encoding='utf-8') as file:
                     output = file.read()
+                self.assertIn('Assembly Code Listing', output)
+                self.assertIn(['1', 'PUSHI', '1'], [line.split() for line in output.splitlines()])
                 self.assertIn('Symbol Table', output)
                 self.assertIn(['Count', '10000', 'integer'], [line.split() for line in output.splitlines()])
                 self.assertIn(['Ready', '10001', 'boolean'], [line.split() for line in output.splitlines()])
@@ -128,6 +130,7 @@ class SymbolTableTests(unittest.TestCase):
                 with open('output3.txt', encoding='utf-8') as file:
                     output = file.read()
                 self.assertIn('Syntax Error: Type mismatch', output)
+                self.assertNotIn('Assembly Code Listing', output)
                 self.assertNotIn('Symbol Table', output)
             finally:
                 os.chdir(original)
