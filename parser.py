@@ -316,7 +316,7 @@ class Parser:
             raise SyntaxError("Expected (")
 
         while True:
-            if self.current_token.value != TokenT.IDENTIFIER:
+            if self.current_token.type != TokenT.IDENTIFIER:
                 raise SyntaxError("Expected identifier")
             lexeme = self.current_token.value
             entry = self.symbols.get_entry(lexeme)
