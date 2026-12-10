@@ -1,77 +1,26 @@
-Token: KEYWORD Lexeme: function
-   <Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>
-   <Opt Function Definitions> -> <Function Definitions>
-   <Function> -> function <Identifier> ( <Opt Parameter List> ) <Opt Declaration List> <Body>
-Token: IDENTIFIER Lexeme: difference
-Token: SEPARATOR Lexeme: (
-Token: IDENTIFIER Lexeme: a
-   <Opt Parameter List> -> <Parameter List>
-   <Parameter> -> <IDs> <Qualifier>
-Token: SEPARATOR Lexeme: ,
-   <IDs> -> <Identifier> , <IDs>
-Token: IDENTIFIER Lexeme: b
-Token: KEYWORD Lexeme: integer
-   <IDs> -> <Identifier>
-   <Qualifier> -> integer | boolean | real
-Token: SEPARATOR Lexeme: )
-   <Parameter List> -> <Parameter>
-Token: SEPARATOR Lexeme: {
-   <Opt Declaration List> -> <Empty>
-   <Empty> -> ε
-   <Body> -> { <Statement List> }
-Token: KEYWORD Lexeme: return
-   <Statement> -> <Return>
-Token: IDENTIFIER Lexeme: a
-   <Return> -> return <Expression> ;
-   <Expression> -> <Term> <Expression Prime>
-   <Term> -> <Factor> <Term Prime>
-   <Factor> -> <Primary>
-Token: OPERATOR Lexeme: -
-   <Primary> -> <Identifier>
-   <Term Prime> -> <Empty>
-   <Empty> -> ε
-   <Expression Prime> -> - <Term> <Expression Prime>
-Token: IDENTIFIER Lexeme: b
-   <Term> -> <Factor> <Term Prime>
-   <Factor> -> <Primary>
-Token: SEPARATOR Lexeme: ;
-   <Primary> -> <Identifier>
-   <Term Prime> -> <Empty>
-   <Empty> -> ε
-   <Expression Prime> -> <Empty>
-   <Empty> -> ε
-Token: SEPARATOR Lexeme: }
-   <Statement List> -> <Statement>
 Token: SEPARATOR Lexeme: @
-   <Function Definitions> -> <Function>
+   <Rat26F> -> @ <Opt Declaration List> @ <Statement List>
 Token: KEYWORD Lexeme: integer
    <Opt Declaration List> -> <Declaration List>
    <Declaration> -> <Qualifier> <IDs>
-   <Qualifier> -> integer | boolean | real
+   <Qualifier> -> integer | boolean
 Token: IDENTIFIER Lexeme: low
 Token: SEPARATOR Lexeme: ,
    <IDs> -> <Identifier> , <IDs>
 Token: IDENTIFIER Lexeme: high
 Token: SEPARATOR Lexeme: ,
    <IDs> -> <Identifier> , <IDs>
-Token: IDENTIFIER Lexeme: step
+Token: IDENTIFIER Lexeme: total
 Token: SEPARATOR Lexeme: ,
    <IDs> -> <Identifier> , <IDs>
-Token: IDENTIFIER Lexeme: total
+Token: IDENTIFIER Lexeme: result
 Token: SEPARATOR Lexeme: ;
    <IDs> -> <Identifier>
 Token: KEYWORD Lexeme: boolean
    <Declaration List> -> <Declaration> ; <Declaration List>
    <Declaration> -> <Qualifier> <IDs>
-   <Qualifier> -> integer | boolean | real
+   <Qualifier> -> integer | boolean
 Token: IDENTIFIER Lexeme: ready
-Token: SEPARATOR Lexeme: ;
-   <IDs> -> <Identifier>
-Token: KEYWORD Lexeme: real
-   <Declaration List> -> <Declaration> ; <Declaration List>
-   <Declaration> -> <Qualifier> <IDs>
-   <Qualifier> -> integer | boolean | real
-Token: IDENTIFIER Lexeme: ratio
 Token: SEPARATOR Lexeme: ;
    <IDs> -> <Identifier>
 Token: SEPARATOR Lexeme: @
@@ -82,26 +31,9 @@ Token: KEYWORD Lexeme: get
 Token: SEPARATOR Lexeme: (
 Token: IDENTIFIER Lexeme: low
 Token: SEPARATOR Lexeme: ,
-   <IDs> -> <Identifier> , <IDs>
 Token: IDENTIFIER Lexeme: high
 Token: SEPARATOR Lexeme: )
-   <IDs> -> <Identifier>
 Token: SEPARATOR Lexeme: ;
-Token: IDENTIFIER Lexeme: step
-   <Statement List> -> <Statement> <Statement List>
-   <Statement> -> <Assign>
-   <Assign> -> <Identifier> = <Expression> ;
-Token: OPERATOR Lexeme: =
-Token: INTEGER Lexeme: 1
-   <Expression> -> <Term> <Expression Prime>
-   <Term> -> <Factor> <Term Prime>
-   <Factor> -> <Primary>
-   <Primary> -> <Integer>
-Token: SEPARATOR Lexeme: ;
-   <Term Prime> -> <Empty>
-   <Empty> -> ε
-   <Expression Prime> -> <Empty>
-   <Empty> -> ε
 Token: IDENTIFIER Lexeme: total
    <Statement List> -> <Statement> <Statement List>
    <Statement> -> <Assign>
@@ -127,40 +59,6 @@ Token: KEYWORD Lexeme: true
    <Term> -> <Factor> <Term Prime>
    <Factor> -> <Primary>
    <Primary> -> true | false
-Token: SEPARATOR Lexeme: ;
-   <Term Prime> -> <Empty>
-   <Empty> -> ε
-   <Expression Prime> -> <Empty>
-   <Empty> -> ε
-Token: IDENTIFIER Lexeme: ratio
-   <Statement List> -> <Statement> <Statement List>
-   <Statement> -> <Assign>
-   <Assign> -> <Identifier> = <Expression> ;
-Token: OPERATOR Lexeme: =
-Token: OPERATOR Lexeme: -
-   <Expression> -> <Term> <Expression Prime>
-   <Term> -> <Factor> <Term Prime>
-   <Factor> -> - <Primary>
-Token: SEPARATOR Lexeme: (
-   <Primary> -> ( <Expression> )
-Token: REAL Lexeme: 0.5
-   <Expression> -> <Term> <Expression Prime>
-   <Term> -> <Factor> <Term Prime>
-   <Factor> -> <Primary>
-   <Primary> -> <Real>
-Token: OPERATOR Lexeme: +
-   <Term Prime> -> <Empty>
-   <Empty> -> ε
-   <Expression Prime> -> + <Term> <Expression Prime>
-Token: REAL Lexeme: .25
-   <Term> -> <Factor> <Term Prime>
-   <Factor> -> <Primary>
-   <Primary> -> <Real>
-Token: SEPARATOR Lexeme: )
-   <Term Prime> -> <Empty>
-   <Empty> -> ε
-   <Expression Prime> -> <Empty>
-   <Empty> -> ε
 Token: SEPARATOR Lexeme: ;
    <Term Prime> -> <Empty>
    <Empty> -> ε
@@ -237,38 +135,20 @@ Token: OPERATOR Lexeme: +
    <Term Prime> -> <Empty>
    <Empty> -> ε
    <Expression Prime> -> + <Term> <Expression Prime>
-Token: IDENTIFIER Lexeme: difference
-   <Term> -> <Factor> <Term Prime>
-   <Factor> -> <Primary>
-Token: SEPARATOR Lexeme: (
-   <Primary> -> <Identifier> ( <IDs> )
-Token: IDENTIFIER Lexeme: high
-Token: SEPARATOR Lexeme: ,
-   <IDs> -> <Identifier> , <IDs>
 Token: IDENTIFIER Lexeme: low
-Token: SEPARATOR Lexeme: )
-   <IDs> -> <Identifier>
-Token: SEPARATOR Lexeme: ;
-   <Term Prime> -> <Empty>
-   <Empty> -> ε
-   <Expression Prime> -> <Empty>
-   <Empty> -> ε
-Token: KEYWORD Lexeme: put
-   <Statement List> -> <Statement> <Statement List>
-   <Statement> -> <Print>
-   <Print> -> put ( <Expression> ) ;
-Token: SEPARATOR Lexeme: (
-Token: IDENTIFIER Lexeme: total
-   <Expression> -> <Term> <Expression Prime>
    <Term> -> <Factor> <Term Prime>
    <Factor> -> <Primary>
-Token: SEPARATOR Lexeme: )
+Token: OPERATOR Lexeme: *
    <Primary> -> <Identifier>
+   <Term Prime> -> * <Factor> <Term Prime>
+Token: INTEGER Lexeme: 2
+   <Factor> -> <Primary>
+   <Primary> -> <Integer>
+Token: SEPARATOR Lexeme: ;
    <Term Prime> -> <Empty>
    <Empty> -> ε
    <Expression Prime> -> <Empty>
    <Empty> -> ε
-Token: SEPARATOR Lexeme: ;
 Token: SEPARATOR Lexeme: }
    <Statement List> -> <Statement>
 Token: KEYWORD Lexeme: else
@@ -276,7 +156,30 @@ Token: KEYWORD Lexeme: else
 Token: SEPARATOR Lexeme: {
    <Statement> -> <Compound>
    <Compound> -> { <Statement List> }
+Token: IDENTIFIER Lexeme: total
+   <Statement> -> <Assign>
+   <Assign> -> <Identifier> = <Expression> ;
+Token: OPERATOR Lexeme: =
+Token: IDENTIFIER Lexeme: total
+   <Expression> -> <Term> <Expression Prime>
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> <Primary>
+Token: OPERATOR Lexeme: +
+   <Primary> -> <Identifier>
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> + <Term> <Expression Prime>
+Token: IDENTIFIER Lexeme: low
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> <Primary>
+Token: SEPARATOR Lexeme: ;
+   <Primary> -> <Identifier>
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> <Empty>
+   <Empty> -> ε
 Token: IDENTIFIER Lexeme: ready
+   <Statement List> -> <Statement> <Statement List>
    <Statement> -> <Assign>
    <Assign> -> <Identifier> = <Expression> ;
 Token: OPERATOR Lexeme: =
@@ -307,47 +210,290 @@ Token: OPERATOR Lexeme: +
    <Term Prime> -> <Empty>
    <Empty> -> ε
    <Expression Prime> -> + <Term> <Expression Prime>
-Token: IDENTIFIER Lexeme: step
+Token: INTEGER Lexeme: 1
    <Term> -> <Factor> <Term Prime>
    <Factor> -> <Primary>
+   <Primary> -> <Integer>
 Token: SEPARATOR Lexeme: ;
-   <Primary> -> <Identifier>
    <Term Prime> -> <Empty>
    <Empty> -> ε
    <Expression Prime> -> <Empty>
    <Empty> -> ε
 Token: SEPARATOR Lexeme: }
    <Statement List> -> <Statement>
-Token: KEYWORD Lexeme: put
+Token: IDENTIFIER Lexeme: result
    <Statement List> -> <Statement> <Statement List>
+   <Statement> -> <Assign>
+   <Assign> -> <Identifier> = <Expression> ;
+Token: OPERATOR Lexeme: =
+Token: IDENTIFIER Lexeme: total
+   <Expression> -> <Term> <Expression Prime>
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> <Primary>
+Token: OPERATOR Lexeme: /
+   <Primary> -> <Identifier>
+   <Term Prime> -> / <Factor> <Term Prime>
+Token: INTEGER Lexeme: 2
+   <Factor> -> <Primary>
+   <Primary> -> <Integer>
+Token: SEPARATOR Lexeme: ;
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> <Empty>
+   <Empty> -> ε
+Token: KEYWORD Lexeme: if
+   <Statement List> -> <Statement> <Statement List>
+   <Statement> -> <If>
+Token: SEPARATOR Lexeme: (
+Token: IDENTIFIER Lexeme: result
+   <Condition> -> <Expression> <Relop> <Expression>
+   <Expression> -> <Term> <Expression Prime>
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> <Primary>
+Token: OPERATOR Lexeme: >=
+   <Primary> -> <Identifier>
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> <Empty>
+   <Empty> -> ε
+   <Relop> -> == | != | > | < | <= | >=
+Token: INTEGER Lexeme: 0
+   <Expression> -> <Term> <Expression Prime>
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> <Primary>
+   <Primary> -> <Integer>
+Token: SEPARATOR Lexeme: )
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> <Empty>
+   <Empty> -> ε
+Token: KEYWORD Lexeme: put
    <Statement> -> <Print>
    <Print> -> put ( <Expression> ) ;
+Token: SEPARATOR Lexeme: (
+Token: IDENTIFIER Lexeme: result
+   <Expression> -> <Term> <Expression Prime>
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> <Primary>
+Token: SEPARATOR Lexeme: )
+   <Primary> -> <Identifier>
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> <Empty>
+   <Empty> -> ε
+Token: SEPARATOR Lexeme: ;
+Token: KEYWORD Lexeme: else
+   <If> -> if ( <Condition> ) <Statement> else <Statement> fi
+Token: KEYWORD Lexeme: put
+   <Statement> -> <Print>
+   <Print> -> put ( <Expression> ) ;
+Token: SEPARATOR Lexeme: (
+Token: OPERATOR Lexeme: -
+   <Expression> -> <Term> <Expression Prime>
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> - <Primary>
+Token: IDENTIFIER Lexeme: result
+Token: SEPARATOR Lexeme: )
+   <Primary> -> <Identifier>
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> <Empty>
+   <Empty> -> ε
+Token: SEPARATOR Lexeme: ;
+Token: KEYWORD Lexeme: fi
+Token: KEYWORD Lexeme: if
+   <Statement List> -> <Statement> <Statement List>
+   <Statement> -> <If>
 Token: SEPARATOR Lexeme: (
 Token: IDENTIFIER Lexeme: ready
+   <Condition> -> <Expression> <Relop> <Expression>
    <Expression> -> <Term> <Expression Prime>
    <Term> -> <Factor> <Term Prime>
    <Factor> -> <Primary>
-Token: SEPARATOR Lexeme: )
+Token: OPERATOR Lexeme: ==
    <Primary> -> <Identifier>
    <Term Prime> -> <Empty>
    <Empty> -> ε
    <Expression Prime> -> <Empty>
    <Empty> -> ε
-Token: SEPARATOR Lexeme: ;
+   <Relop> -> == | != | > | < | <= | >=
+Token: KEYWORD Lexeme: true
+   <Expression> -> <Term> <Expression Prime>
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> <Primary>
+   <Primary> -> true | false
+Token: SEPARATOR Lexeme: )
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> <Empty>
+   <Empty> -> ε
 Token: KEYWORD Lexeme: put
-   <Statement List> -> <Statement> <Statement List>
    <Statement> -> <Print>
    <Print> -> put ( <Expression> ) ;
 Token: SEPARATOR Lexeme: (
-Token: IDENTIFIER Lexeme: ratio
+Token: INTEGER Lexeme: 1
    <Expression> -> <Term> <Expression Prime>
    <Term> -> <Factor> <Term Prime>
    <Factor> -> <Primary>
+   <Primary> -> <Integer>
 Token: SEPARATOR Lexeme: )
-   <Primary> -> <Identifier>
    <Term Prime> -> <Empty>
    <Empty> -> ε
    <Expression Prime> -> <Empty>
    <Empty> -> ε
 Token: SEPARATOR Lexeme: ;
+Token: KEYWORD Lexeme: else
+   <If> -> if ( <Condition> ) <Statement> else <Statement> fi
+Token: KEYWORD Lexeme: put
+   <Statement> -> <Print>
+   <Print> -> put ( <Expression> ) ;
+Token: SEPARATOR Lexeme: (
+Token: INTEGER Lexeme: 0
+   <Expression> -> <Term> <Expression Prime>
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> <Primary>
+   <Primary> -> <Integer>
+Token: SEPARATOR Lexeme: )
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> <Empty>
+   <Empty> -> ε
+Token: SEPARATOR Lexeme: ;
+Token: KEYWORD Lexeme: fi
+Token: KEYWORD Lexeme: if
+   <Statement List> -> <Statement> <Statement List>
+   <Statement> -> <If>
+Token: SEPARATOR Lexeme: (
+Token: IDENTIFIER Lexeme: total
+   <Condition> -> <Expression> <Relop> <Expression>
+   <Expression> -> <Term> <Expression Prime>
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> <Primary>
+Token: OPERATOR Lexeme: >
+   <Primary> -> <Identifier>
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> <Empty>
+   <Empty> -> ε
+   <Relop> -> == | != | > | < | <= | >=
+Token: INTEGER Lexeme: 0
+   <Expression> -> <Term> <Expression Prime>
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> <Primary>
+   <Primary> -> <Integer>
+Token: SEPARATOR Lexeme: )
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> <Empty>
+   <Empty> -> ε
+Token: KEYWORD Lexeme: put
+   <Statement> -> <Print>
+   <Print> -> put ( <Expression> ) ;
+Token: SEPARATOR Lexeme: (
+Token: IDENTIFIER Lexeme: total
+   <Expression> -> <Term> <Expression Prime>
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> <Primary>
+Token: OPERATOR Lexeme: -
+   <Primary> -> <Identifier>
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> - <Term> <Expression Prime>
+Token: INTEGER Lexeme: 1
+   <Term> -> <Factor> <Term Prime>
+   <Factor> -> <Primary>
+   <Primary> -> <Integer>
+Token: SEPARATOR Lexeme: )
+   <Term Prime> -> <Empty>
+   <Empty> -> ε
+   <Expression Prime> -> <Empty>
+   <Empty> -> ε
+Token: SEPARATOR Lexeme: ;
+Token: KEYWORD Lexeme: fi
+   <If> -> if ( <Condition> ) <Statement>
    <Statement List> -> <Statement>
+
+Assembly Code Listing
+1      STDIN
+2      POPM    10000
+3      STDIN
+4      POPM    10001
+5      PUSHI   0
+6      POPM    10002
+7      PUSHI   1
+8      POPM    10004
+9      LABEL
+10     PUSHM   10000
+11     PUSHM   10001
+12     LEQ
+13     JUMPZ   38
+14     PUSHM   10000
+15     PUSHM   10001
+16     NEQ
+17     JUMPZ   25
+18     PUSHM   10002
+19     PUSHM   10000
+20     PUSHI   2
+21     MUL
+22     ADD
+23     POPM    10002
+24     JUMP    32
+25     LABEL
+26     PUSHM   10002
+27     PUSHM   10000
+28     ADD
+29     POPM    10002
+30     PUSHI   0
+31     POPM    10004
+32     LABEL
+33     PUSHM   10000
+34     PUSHI   1
+35     ADD
+36     POPM    10000
+37     JUMP    9
+38     LABEL
+39     PUSHM   10002
+40     PUSHI   2
+41     DIV
+42     POPM    10003
+43     PUSHM   10003
+44     PUSHI   0
+45     GEQ
+46     JUMPZ   50
+47     PUSHM   10003
+48     STDOUT
+49     JUMP    55
+50     LABEL
+51     PUSHI   0
+52     PUSHM   10003
+53     SUB
+54     STDOUT
+55     LABEL
+56     PUSHM   10004
+57     PUSHI   1
+58     EQU
+59     JUMPZ   63
+60     PUSHI   1
+61     STDOUT
+62     JUMP    66
+63     LABEL
+64     PUSHI   0
+65     STDOUT
+66     LABEL
+67     PUSHM   10002
+68     PUSHI   0
+69     GRT
+70     JUMPZ   75
+71     PUSHM   10002
+72     PUSHI   1
+73     SUB
+74     STDOUT
+75     LABEL
+
+Symbol Table
+Identifier      Memory Location   Type
+low             10000             integer
+high            10001             integer
+total           10002             integer
+result          10003             integer
+ready           10004             boolean

@@ -1,11 +1,9 @@
 Token: SEPARATOR Lexeme: @
-   <Rat26F> -> <Opt Function Definitions> @ <Opt Declaration List> @ <Statement List>
-   <Opt Function Definitions> -> <Empty>
-   <Empty> -> ε
+   <Rat26F> -> @ <Opt Declaration List> @ <Statement List>
 Token: KEYWORD Lexeme: integer
    <Opt Declaration List> -> <Declaration List>
    <Declaration> -> <Qualifier> <IDs>
-   <Qualifier> -> integer | boolean | real
+   <Qualifier> -> integer | boolean
 Token: IDENTIFIER Lexeme: a
 Token: SEPARATOR Lexeme: ,
    <IDs> -> <Identifier> , <IDs>
@@ -86,3 +84,21 @@ Token: SEPARATOR Lexeme: )
    <Empty> -> ε
 Token: SEPARATOR Lexeme: ;
    <Statement List> -> <Statement>
+
+Assembly Code Listing
+1      PUSHI   2
+2      POPM    10001
+3      PUSHI   3
+4      POPM    10002
+5      PUSHM   10001
+6      PUSHM   10002
+7      ADD
+8      POPM    10000
+9      PUSHM   10000
+10     STDOUT
+
+Symbol Table
+Identifier      Memory Location   Type
+a               10000             integer
+b               10001             integer
+c               10002             integer
