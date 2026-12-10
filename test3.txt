@@ -1,30 +1,36 @@
-function difference(a, b integer)
-{
-    return a - b;
-}
+! Calculate the total and test conditions !
 @
-integer low, high, step, total;
+integer low, high, total, result;
 boolean ready;
-real ratio;
 @
 get(low, high);
-step = 1;
 total = 0;
 ready = true;
-ratio = -(0.5 + .25);
 while (low <= high)
 {
     if (low != high)
     {
-        total = total + difference(high, low);
-        put(total);
+        total = total + low * 2;
     }
     else
     {
+        total = total + low;
         ready = false;
     }
     fi
-    low = low + step;
+    low = low + 1;
 }
-put(ready);
-put(ratio);
+result = total / 2;
+if (result >= 0)
+    put(result);
+else
+    put(-result);
+fi
+if (ready == true)
+    put(1);
+else
+    put(0);
+fi
+if (total > 0)
+    put(total - 1);
+fi
